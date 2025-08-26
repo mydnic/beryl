@@ -6,6 +6,10 @@ use App\Contracts\MusicMetadataServiceInterface;
 use App\Events\MusicResultFetchedEvent;
 use App\Models\Music;
 use App\Models\MusicMetadataResult;
+use App\Services\DeezerService;
+use App\Services\LastfmService;
+use App\Services\MusicBrainzService;
+use App\Services\SpotifyService;
 use Exception;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Bus\Queueable;
@@ -28,10 +32,10 @@ class SearchMusicMetadataJob implements ShouldQueue
     {
         // Resolve the specific metadata service based on the service parameter
         $metadataService = match ($this->service) {
-            'musicbrainz' => app(\App\Services\MusicBrainzService::class),
-            'deezer' => app(\App\Services\DeezerService::class),
-            'spotify' => app(\App\Services\SpotifyService::class),
-            'lastfm' => app(\App\Services\LastfmService::class),
+            'musicbrainz' => app(MusicBrainzService::class),
+            'deezer' => app(DeezerService::class),
+            'spotify' => app(SpotifyService::class),
+            'lastfm' => app(LastfmService::class),
             default => throw new Exception("Unknown metadata service: {$this->service}")
         };
 
@@ -115,7 +119,7 @@ class SearchMusicMetadataJob implements ShouldQueue
                 'release_year' => $result['release_year'],
                 'score' => $customScore,
                 'external_id' => $result['external_id'],
-                'raw_data' => $result['raw_data'],
+                // 'raw_data' => $result['raw_data'], // comment to avoid large storage issue
             ]);
 
             // If we have a perfect exact match on all four fields, mark as not needing fixing
