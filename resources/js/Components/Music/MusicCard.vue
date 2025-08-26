@@ -382,11 +382,6 @@ export default {
                 preserveScroll: true,
                 onFinish: () => {
                     this.loading = false
-                    const toast = useToast()
-                    toast.add({
-                        title: 'Marked as clean',
-                        description: 'This track will no longer appear in the \'needs fixing\' filter.'
-                    })
                 }
             })
         }
