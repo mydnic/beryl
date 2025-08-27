@@ -202,6 +202,33 @@
                 </div>
             </div>
 
+            <!-- Selection Toolbar -->
+            <div
+                v-if="selectedIdsArray.length"
+                class="sticky top-0 z-10 mb-4 bg-white/80 dark:bg-gray-900/80 backdrop-blur supports-[backdrop-filter]:bg-white/50 dark:supports-[backdrop-filter]:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 flex items-center justify-between"
+            >
+                <div class="flex items-center gap-3">
+                    <UCheckbox :model-value="true" disabled aria-label="selection active" />
+                    <span class="text-sm">{{ selectedIdsArray.length }} selected</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <UButton
+                        icon="i-lucide-check-circle-2"
+                        @click="bulkMarkClean"
+                    >
+                        Mark as doesn't need fixing
+                    </UButton>
+                    <UButton
+                        variant="ghost"
+                        color="neutral"
+                        icon="i-lucide-x"
+                        @click="clearSelection"
+                    >
+                        Clear selection
+                    </UButton>
+                </div>
+            </div>
+
             <!-- Job Progress Tracker -->
             <JobProgressTracker :initial-stats="job_stats" />
 
@@ -240,6 +267,9 @@
                     v-for="music in allMusics"
                     :key="music.id"
                     :music="music"
+                    :selectable="true"
+                    :selected="isSelected(music.id)"
+                    @toggle-select="toggleSelect"
                     class="transition-all duration-200 hover:shadow-md"
                 />
             </div>
@@ -341,6 +371,27 @@ const searchQuery = ref(props.filters.search)
 const sortBy = ref(props.filters.sort_by)
 const sortOrder = ref(props.filters.sort_order)
 const needsFixing = ref(props.filters.needs_fixing)
+
+// Multi-selection state
+const selectedIds = ref(new Set())
+const selectedIdsArray = computed(() => Array.from(selectedIds.value))
+
+const isSelected = (id) => selectedIds.value.has(id)
+const toggleSelect = (id, val) => {
+    if (val) selectedIds.value.add(id)
+    else selectedIds.value.delete(id)
+}
+const clearSelection = () => selectedIds.value.clear()
+
+const bulkMarkClean = () => {
+    if (!selectedIdsArray.value.length) return
+    router.post('/music/bulk/mark-clean', { ids: selectedIdsArray.value }, {
+        preserveScroll: true,
+        onFinish: () => {
+            clearSelection()
+        }
+    })
+}
 
 // Computed properties
 const allMusics = computed(() => props.musics?.data || [])

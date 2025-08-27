@@ -1,6 +1,7 @@
 <template>
     <UCard>
         <div class="flex gap-2 font-semibold px-2 mb-2 text-xs">
+            <div class="w-6" />
             <div class="flex-1 min-w-0">
                 Artist
             </div>
@@ -16,6 +17,14 @@
             <div class="w-[170px]" />
         </div>
         <div class="flex gap-2 text-xs bg-slate-50 dark:bg-slate-800 px-2 mb-2 py-1 items-center">
+            <div class="w-6">
+                <UCheckbox
+                    v-if="selectable"
+                    :model-value="selected"
+                    @update:model-value="(val) => $emit('toggle-select', music.id, val)"
+                    aria-label="Select"
+                />
+            </div>
             <div class="flex-1 min-w-0">
                 <UBadge
                     color="success"
@@ -274,8 +283,17 @@ export default {
         music: {
             type: Object,
             required: true
+        },
+        selectable: {
+            type: Boolean,
+            default: false
+        },
+        selected: {
+            type: Boolean,
+            default: false
         }
     },
+    emits: ['toggle-select'],
 
     data () {
         return {

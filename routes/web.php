@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['hasUser'])->group(function () {
     Route::get('/', [MusicController::class, 'index']);
     Route::post('/scan', [MusicController::class, 'scan']);
+    Route::post('/music/bulk/mark-clean', [MusicController::class, 'bulkMarkClean']);
     Route::post('/music/{music}/metadata', [MusicController::class, 'searchMetadata']);
     Route::post('/music/{music}/apply-metadata', [MusicController::class, 'applyMetadata']);
     Route::post('/music/{music}/mark-clean', [MusicController::class, 'markClean']);

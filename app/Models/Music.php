@@ -19,6 +19,8 @@ class Music extends Model
         'need_fixing' => 'boolean',
     ];
 
+    protected $table = 'music';
+
     protected $appends = ['relative_path'];
 
     /**

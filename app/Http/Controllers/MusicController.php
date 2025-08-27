@@ -162,4 +162,22 @@ class MusicController extends Controller
         $music->update(['need_fixing' => false]);
         return back()->with('success', "Marked as not needing fixing");
     }
+
+    public function bulkMarkClean(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:music,id'],
+        ]);
+
+        $ids = $data['ids'];
+
+        if (empty($ids)) {
+            return back();
+        }
+
+        Music::whereIn('id', $ids)->update(['need_fixing' => false]);
+
+        return back()->with('success', 'Selected tracks marked as not needing fixing');
+    }
 }
