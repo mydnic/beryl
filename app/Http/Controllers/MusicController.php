@@ -180,4 +180,29 @@ class MusicController extends Controller
 
         return back()->with('success', 'Selected tracks marked as not needing fixing');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:music,id'],
+        ]);
+
+        $ids = $data['ids'];
+        if (empty($ids)) {
+            return back();
+        }
+
+        $musics = Music::whereIn('id', $ids)->get();
+        foreach ($musics as $music) {
+            try {
+                $music->deleteFile();
+            } catch (Exception $e) {
+                // continue deleting DB rows even if file deletion fails
+            }
+        }
+        Music::whereIn('id', $ids)->delete();
+
+        return back()->with('success', 'Selected tracks deleted');
+    }
 }

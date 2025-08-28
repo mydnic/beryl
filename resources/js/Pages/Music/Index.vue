@@ -219,6 +219,14 @@
                         Mark as doesn't need fixing
                     </UButton>
                     <UButton
+                        color="error"
+                        variant="outline"
+                        icon="i-lucide-trash"
+                        @click="showBulkDeleteConfirm = true"
+                    >
+                        Delete selected
+                    </UButton>
+                    <UButton
                         variant="ghost"
                         color="neutral"
                         icon="i-lucide-x"
@@ -322,6 +330,27 @@
                     @update:page="handlePageChange"
                 />
             </div>
+            
+            <!-- Bulk Delete Confirmation Modal -->
+            <UModal v-model:open="showBulkDeleteConfirm">
+                <template #content>
+                    <div class="p-4 space-y-4">
+                        <div class="flex items-start gap-3">
+                            <UIcon name="i-lucide-triangle-alert" class="text-error mt-0.5 size-5 shrink-0" />
+                            <div>
+                                <h3 class="text-base font-semibold">Delete selected files permanently?</h3>
+                                <p class="text-sm text-gray-500 mt-1">
+                                    This will permanently delete {{ selectedIdsArray.length }} file(s) from disk and remove them from your library. This action cannot be undone.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex justify-end gap-2">
+                            <UButton variant="ghost" color="neutral" @click="showBulkDeleteConfirm = false">Cancel</UButton>
+                            <UButton color="error" icon="i-lucide-trash" :loading="loadingBulkDelete" @click="confirmBulkDelete">Delete</UButton>
+                        </div>
+                    </div>
+                </template>
+            </UModal>
         </div>
     </div>
 </template>
@@ -366,6 +395,8 @@ const props = defineProps({
 
 // Reactive data
 const showTruncateConfirm = ref(false)
+const showBulkDeleteConfirm = ref(false)
+const loadingBulkDelete = ref(false)
 const loadingTruncate = ref(false)
 const searchQuery = ref(props.filters.search)
 const sortBy = ref(props.filters.sort_by)
@@ -388,6 +419,19 @@ const bulkMarkClean = () => {
     router.post('/music/bulk/mark-clean', { ids: selectedIdsArray.value }, {
         preserveScroll: true,
         onFinish: () => {
+            clearSelection()
+        }
+    })
+}
+
+const confirmBulkDelete = () => {
+    if (!selectedIdsArray.value.length) return
+    loadingBulkDelete.value = true
+    router.post('/music/bulk/delete', { ids: selectedIdsArray.value }, {
+        preserveScroll: true,
+        onFinish: () => {
+            loadingBulkDelete.value = false
+            showBulkDeleteConfirm.value = false
             clearSelection()
         }
     })
