@@ -28,6 +28,19 @@ class SearchMusicMetadataFromFilenameJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Ensure the music record still exists; if not, cancel the job gracefully
+        $musicId = $this->music->id ?? null;
+        if (!$musicId || !Music::query()->whereKey($musicId)->exists()) {
+            Log::info('SearchMusicMetadataFromFilenameJob cancelled: music record no longer exists', [
+                'music_id' => $musicId,
+                'service' => $this->service,
+            ]);
+            return;
+        }
+
+        // Refresh the model to make sure we work with the latest data
+        $this->music = Music::find($musicId);
+
         // Resolve the specific metadata service based on the service parameter
         $metadataService = match ($this->service) {
             'musicbrainz' => app(MusicBrainzService::class),
