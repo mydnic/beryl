@@ -21,7 +21,8 @@ class JobController extends Controller
     {
         // Delete a specific failed job by ID
         DB::table('failed_jobs')->where('id', $id)->delete();
-        return response()->json(['status' => 'ok']);
+
+        return back()->with('success', 'Failed job deleted');
     }
 
     private function getJobStats()
