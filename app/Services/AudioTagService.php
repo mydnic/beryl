@@ -130,6 +130,8 @@ class AudioTagService
     {
         $title  = $merged['title'][0]  ?? null;
         $artist = $merged['artist'][0] ?? null;
+        // Use the same value for Album Artist as Artist for Plex compatibility
+        $albumArtist = $artist;
         $album  = $merged['album'][0]  ?? null;
         $year   = $merged['year'][0]   ?? ($merged['date'][0] ?? null);
 
@@ -139,6 +141,7 @@ class AudioTagService
             if ($title)  { $cmd[] = '-Title=' . $title; }
             if ($artist) { $cmd[] = '-Artist=' . $artist; }
             if ($album)  { $cmd[] = '-Album=' . $album; }
+            if ($albumArtist) { $cmd[] = '-AlbumArtist=' . $albumArtist; }
             if ($year)   { $cmd[] = '-Year=' . substr((string)$year, 0, 4); }
             $cmd[] = $filepath;
             $process = new Process($cmd);
@@ -155,6 +158,7 @@ class AudioTagService
             if ($title)  { $cmd[] = '--title'; $cmd[] = $title; }
             if ($artist) { $cmd[] = '--artist'; $cmd[] = $artist; }
             if ($album)  { $cmd[] = '--album'; $cmd[] = $album; }
+            if ($albumArtist) { $cmd[] = '--albumArtist'; $cmd[] = $albumArtist; }
             if ($year)   { $cmd[] = '--year';  $cmd[] = substr((string)$year, 0, 4); }
             $process = new Process($cmd);
             $process->run();
@@ -232,7 +236,12 @@ class AudioTagService
 
         $tagData = [];
         if ($mergedTitle !== null && $mergedTitle !== '')  $tagData['title']  = [$mergedTitle];
-        if ($mergedArtist !== null && $mergedArtist !== '') $tagData['artist'] = [$mergedArtist];
+        if ($mergedArtist !== null && $mergedArtist !== '') {
+            $tagData['artist'] = [$mergedArtist];
+            // Also set Album Artist for better compatibility (e.g., Plex, many players)
+            $tagData['albumartist'] = [$mergedArtist]; // Vorbis/MP4 common key
+            $tagData['band'] = [$mergedArtist];        // ID3v2 TPE2 (Album Artist)
+        }
         if ($mergedAlbum !== null && $mergedAlbum !== '')   $tagData['album']  = [$mergedAlbum];
         if ($mergedYear !== null && $mergedYear !== '') {
             $tagData['year'] = [$mergedYear];
