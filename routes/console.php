@@ -5,4 +5,4 @@ use App\Console\Commands\ReconcileMissingMusicFilesCommand;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command(ScanMusicCommand::class)->daily();
-Schedule::command(ReconcileMissingMusicFilesCommand::class)->hourly();
+Schedule::command(ReconcileMissingMusicFilesCommand::class)->weekly();
