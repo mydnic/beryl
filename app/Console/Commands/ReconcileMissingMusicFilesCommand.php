@@ -20,6 +20,11 @@ class ReconcileMissingMusicFilesCommand extends Command
 
         $this->info(($dryRun ? '[DRY RUN] ' : '') . 'Reconciling missing music files...');
 
+        if (!file_exists(config('filesystems.disks.music_directory.root'))) {
+            $this->error('The MUSIC_PATH is not mounted or does not exists. Exiting to prevent removing all database.');
+            return 1;
+        }
+
         Music::query()
             ->orderBy('id')
             ->chunk(500, function ($musics) use (&$deleted, &$missing, &$checked, $dryRun) {
