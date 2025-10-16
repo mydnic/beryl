@@ -272,12 +272,12 @@
                 class="space-y-3 mb-8"
             >
                 <MusicCard
-                    v-for="music in allMusics"
+                    v-for="(music, index) in allMusics"
                     :key="music.id"
                     :music="music"
                     :selectable="true"
                     :selected="isSelected(music.id)"
-                    @toggle-select="toggleSelect"
+                    @toggle-select="(id, val) => toggleSelect(id, val, index)"
                     class="transition-all duration-200 hover:shadow-md"
                 />
             </div>
@@ -406,13 +406,49 @@ const needsFixing = ref(props.filters.needs_fixing)
 // Multi-selection state
 const selectedIds = ref(new Set())
 const selectedIdsArray = computed(() => Array.from(selectedIds.value))
+const lastSelectedIndex = ref(-1)
 
 const isSelected = (id) => selectedIds.value.has(id)
-const toggleSelect = (id, val) => {
-    if (val) selectedIds.value.add(id)
-    else selectedIds.value.delete(id)
+
+const handleShiftSelect = (id, index) => {
+    if (lastSelectedIndex.value === -1) {
+        // First selection
+        selectedIds.value.add(id)
+    } else {
+        // Get the range of indexes to select
+        const start = Math.min(lastSelectedIndex.value, index)
+        const end = Math.max(lastSelectedIndex.value, index)
+        
+        // Get all IDs in the range
+        const idsInRange = allMusics.value.slice(start, end + 1).map(item => item.id)
+        
+        // Add all IDs in range to selection
+        idsInRange.forEach(id => selectedIds.value.add(id))
+    }
+    
+    // Update last selected index
+    lastSelectedIndex.value = index
 }
-const clearSelection = () => selectedIds.value.clear()
+
+const toggleSelect = (id, val, index) => {
+    if (window.event && window.event.shiftKey && lastSelectedIndex.value !== -1) {
+        // Handle shift+click
+        handleShiftSelect(id, index)
+    } else {
+        // Regular click
+        if (val) {
+            selectedIds.value.add(id)
+        } else {
+            selectedIds.value.delete(id)
+        }
+        lastSelectedIndex.value = index
+    }
+}
+
+const clearSelection = () => {
+    selectedIds.value.clear()
+    lastSelectedIndex.value = -1
+}
 
 const bulkMarkClean = () => {
     if (!selectedIdsArray.value.length) return
