@@ -93,11 +93,28 @@
         </div>
         <div
             v-if="music.metadata_results?.length"
-            class="mt-2 max-h-46 overflow-y-auto"
+            class="mt-2"
         >
-            <div class="space-y-1 px-2 divide-slate-100 divide-y">
+            <div class="px-2 mb-2">
+                <UInput
+                    v-model="resultsFilter"
+                    icon="i-lucide-filter"
+                    placeholder="Filter results by artist, title or album..."
+                    size="xs"
+                />
+            </div>
+            <div
+                v-if="!filteredResults.length"
+                class="px-2 pb-2 text-xs text-gray-500"
+            >
+                No results match "{{ resultsFilter }}".
+            </div>
+            <div
+                v-else
+                class="space-y-1 px-2 divide-slate-100 divide-y max-h-46 overflow-y-auto"
+            >
                 <div
-                    v-for="(result, index) in music.metadata_results"
+                    v-for="result in filteredResults"
                     :key="result.id"
                     class="flex gap-2 font-semibold mb-2 pb-2 text-xs"
                 >
@@ -300,12 +317,29 @@ export default {
             loading: false,
             showEdit: false,
             showDeleteConfirm: false,
+            resultsFilter: '',
             editForm: {
                 artist: this.music.artist || '',
                 title: this.music.title || '',
                 album: this.music.album || '',
                 year: this.music.release_year || ''
             }
+        }
+    },
+
+    computed: {
+        filteredResults () {
+            const query = this.resultsFilter.trim().toLowerCase()
+
+            if (!query) {
+                return this.music.metadata_results
+            }
+
+            return this.music.metadata_results.filter(result => (
+                [result.artist, result.title, result.album].some(
+                    field => field?.toLowerCase().includes(query)
+                )
+            ))
         }
     },
 
