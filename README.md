@@ -101,6 +101,10 @@ The scanning process will run in the background. For large libraries, this may t
 
 Once your library is scanned, you can browse and play your music directly in the web interface.
 
+### Fixing Metadata
+
+For each track, Beryl shows candidate metadata matches from external services (MusicBrainz, Deezer, Spotify, Last.fm), ranked by match score. Use the filter field above a track's results to narrow them down by artist, title, or album before picking the one to apply.
+
 ## Support
 
 If you encounter any issues or have questions, please open an issue on the [GitHub repository](https://github.com/mydnic/beryl/issues).
