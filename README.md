@@ -1,35 +1,27 @@
 # Beryl - Your Personal Music Library
 
-Beryl is a self-hosted music library manager built with Laravel. It allows you to organize, browse, and stream your music collection from anywhere.
+Beryl is a self-hosted music library manager built with Laravel. Organize, browse, and stream your music collection from anywhere without relying on cloud services.
+
+![Beryl UI](public/screenshot.png)
 
 ## Features
 
-- 🎵 Music file scanning and organization
-- 🔍 Metadata extraction and management
-- 🎧 Browser-based music streaming
-- 🔄 Real-time updates with Laravel Reverb
-- 📱 Responsive design for desktop and mobile
-- 🐳 Easy installation with Docker
+- **Self-hosted**: Full control over your music library
+- **Automatic scanning**: Discover and organize music files
+- **Smart metadata**: Fetch and manage tags from multiple sources
+- **Stream anywhere**: Browser-based player with real-time sync
+- **Mobile-ready**: Responsive design for all devices
+- **Docker ready**: One-command setup
 
-## Installation
+## Quick Start
 
-### Docker Installation (Self-Hosted, All-in-One)
+### Prerequisites
+- Docker installed
+- A folder with your music files
 
-This is the easiest way to get Beryl up and running in production. No need to clone the repository or manage source code. Everything (Laravel, nginx) runs in a single container.
+### Installation
 
-#### Prerequisites
-- Docker installed on your system
-- A folder containing your music files
-
-#### Installation Steps
-
-1. Create a directory for Beryl (optional):
-
-```bash
-mkdir beryl && cd beryl
-```
-
-2. Create a `docker-compose.yml` file with the following minimal content:
+1. Create a `docker-compose.yml` file:
 
 ```yaml
 version: '3.8'
@@ -50,60 +42,35 @@ services:
       - LASTFM_SECRET_KEY= #optional
 ```
 
-3. Edit the `docker-compose.yml` file to set the correct paths for your music folder.
+2. Update the paths in `docker-compose.yml` to point to your music folder.
 
-4. Start the application:
+3. Start:
 
 ```bash
 docker compose up -d
 ```
 
-5. Access Beryl at http://localhost:4387
+4. Open http://localhost:4387 and scan your library.
 
-> **Note:**
-> - All persistent user data is in your music folder and the SQLite database file you mount.
-> - By default, the app will be available on port 4387. You can change this in the `docker-compose.yml` file.
+> **Tip**: Data persists in your mounted volumes. Change port 4387 in docker-compose.yml if needed.
+
+## Supported Formats
+
+MP3, FLAC, M4A, WAV, OGG, AAC, WMA, AIFF, ALAC
 
 ## Configuration
 
-### Music Library
-
-Beryl needs access to your music files. During installation, you'll need to configure the path to your music folder in the docker-compose.yml file. This folder should contain your music files organized in any structure you prefer.
-
-Supported audio formats:
-- MP3
-- FLAC
-- M4A
-- WAV
-- OGG
-- AAC
-- WMA
-- AIFF
-- ALAC
-
-### Environment Variables
-
-The following environment variables can be customized in your docker-compose.yml file:
-
-- `BERYL_PORT`: The port for the web interface (default: 4387)
+Optional environment variables in `docker-compose.yml`:
+- `SPOTIFY_CLIENT_ID` & `SPOTIFY_CLIENT_SECRET`: Spotify metadata (optional)
+- `LASTFM_API_KEY` & `LASTFM_SECRET_KEY`: Last.fm scrobbling (optional)
 
 ## Usage
 
-### Scanning Your Music Library
+**Scan**: Log in → Music section → Click "Scan Library" (runs in background)
 
-1. Log in to Beryl
-2. Navigate to the Music section
-3. Click "Scan Library"
+**Play**: Browse and stream your music from the web interface
 
-The scanning process will run in the background. For large libraries, this may take some time.
-
-### Streaming Music
-
-Once your library is scanned, you can browse and play your music directly in the web interface.
-
-### Fixing Metadata
-
-For each track, Beryl shows candidate metadata matches from external services (MusicBrainz, Deezer, Spotify, Last.fm), ranked by match score. Use the filter field above a track's results to narrow them down by artist, title, or album before picking the one to apply.
+**Fix metadata**: For each track, pick from ranked matches across MusicBrainz, Deezer, Spotify, and Last.fm. Use the filter to narrow results by artist, title, or album.
 
 ## Support
 
